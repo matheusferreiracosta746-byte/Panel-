@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Berinjela 🍆 - Performance UI</title>
+    <style>
+        :root {
+            --bg-main: #050508;
+            --bg-panel: #0b0b12;
+            --neon-purple: #bc34fa;
+            --neon-glow: #9d1df2;
+            --text-color: #ffffff;
+            --text-secondary: #60607a;
+            --success: #34fa73;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Proporção Realista 4:3 Mantida Estritamente via CSS */
+        .floating-panel {
+            width: 440px;
+            height: 330px;
+            background-color: var(--bg-panel);
+            border: 2px solid var(--neon-purple);
+            border-radius: 12px;
+            box-shadow: 0 0 25px rgba(188, 52, 250, 0.45);
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* Cabeçalho do Painel */
+        .panel-header {
+            background-color: #07070a;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+            color: var(--text-color);
+            text-shadow: 0 0 8px var(--neon-glow);
+            border-bottom: 1px solid rgba(188, 52, 250, 0.25);
+            letter-spacing: 1px;
+        }
+
+        /* Corpo do Conteúdo Dinâmico */
+        .panel-body {
+            flex: 1;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+        }
+
+        /* Otimização da Barra de Rolagem Interna */
+        .panel-body::-webkit-scrollbar {
+            width: 4px;
+        }
+        .panel-body::-webkit-scrollbar-thumb {
+            background: var(--neon-purple);
+            border-radius: 4px;
+        }
+
+        /* Estrutura das Linhas de Configuração */
+        .config-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(188, 52, 250, 0.15);
+        }
+
+        .config-label {
+            color: var(--text-color);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Interruptores Switch ON/OFF */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 32px;
+            height: 18px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-style {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #1f1f2e;
+            transition: 0.2s;
+            border-radius: 18px;
+        }
+
+        .toggle-style:before {
+            position: absolute;
+            content: "";
+            height: 12px;
+            width: 12px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            transition: 0.2s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-style {
+            background-color: var(--neon-purple);
+            box-shadow: 0 0 8px var(--neon-glow);
+        }
+
+        input:checked + .toggle-style:before {
+            transform: translateX(14px);
+        }
+
+        /* Container do Slider Geral */
+        .slider-wrapper {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(188, 52, 250, 0.15);
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-color);
+            font-size: 11px;
+            margin-bottom: 4px;
+        }
+
+        .input-slider {
+            width: 100%;
+            accent-color: var(--neon-purple);
+            cursor: pointer;
+        }
+
+        /* Caixa de Status de Redefinição */
+        .status-box {
+            text-align: center;
+            font-size: 10px;
+            color: var(--text-secondary);
+            min-height: 14px;
+            margin-top: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Rodapé com Ações Completas */
+        .panel-footer {
+            padding: 10px;
+            background-color: #07070a;
+            display: flex;
+            gap: 8px;
+            border-top: 1px solid rgba(188, 52, 250, 0.25);
+        }
+
+        .btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .btn-inject {
+            background-color: #12121f;
+            color: #ffffff;
+            border: 1px solid rgba(188, 52, 250, 0.4);
+        }
+
+        .btn-inject:hover:not(:disabled) {
+            background-color: #19192b;
+        }
+
+        .btn-start {
+            background-color: var(--neon-purple);
+            color: white;
+            box-shadow: 0 0 10px rgba(188, 52, 250, 0.4);
+        }
+
+        .btn-start:hover {
+            background-color: #a62be0;
+            box-shadow: 0 0 15px rgba(188, 52, 250, 0.6);
+        }
+
+        /* Estado Animado de Carregamento */
+        .animating {
+            animation: pulse 1.2s infinite alternate;
+            color: var(--neon-purple) !important;
+            border-color: var(--neon-purple) !important;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.5; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-panel">
+        <div class="panel-header">
+            PASTA VTS - ENG 120Hz / 120 FPS 🍆
+        </div>
+
+        <div class="panel-body">
+            
+            <div class="config-row">
+                <div class="config-label">Calibrar Frequência de Tela (Xiaomi/Android) 📱</div>
+                <label class="switch">
+                    <input type="checkbox" class="reset-sensor">
+                    <span class="toggle-style"></span>
+                </label>
+            </div>
+
+            <div class="config-row">
+                <div class="config-label">Aceleração de Resposta via Wi-Fi Alt 🌐</div>
+                <label class="switch">
+                    <input type="checkbox" class="reset-sensor">
+                    <span class="toggle-style"></span>
+                </label>
+            </div>
+
+            <div class="config-row">
+                <div class="config-label">Otimização de Renderização Vetorial 🕹️</div>
+                <label class="switch">
+                    <input type="checkbox" class="reset-sensor">
+                    <span class="toggle-style"></span>
+                </label>
+            </div>
+
+            <div class="config-row">
+                <div class="config-label">Sensibilidade de Resposta IA 200X ⚡</div>
+                <label class="switch">
+                    <input type="checkbox" class="reset-sensor">
+                    <span class="toggle-style"></span>
+                </label>
+            </div>
+
+            <div class="config-row">
+                <div class="config-label">Mapeamento Geométrico de Telas 🪡</div>
+                <label class="switch">
+                    <input type="checkbox" class="reset-sensor">
+                    <span class="toggle-style"></span>
+                </label>
+            </div>
+
+            <div class="config-row">
+                <div class="config-label">Filtro de Contorno Tridimensional 🏆</div>
+                <label class="switch">
+                    <input type="checkbox" class="reset-sensor">
+                    <span class="toggle-style"></span>
+                </label>
+            </div>
+
+            <div class="config-row">
+                <div class="config-label">Estabilização Dinâmica Estritamente 120 FPS 💀</div>
+                <label class="switch">
+                    <input type="checkbox" class="reset-sensor">
+                    <span class="toggle-style"></span>
+                </label>
+            </div>
+
+            <div class="slider-wrapper">
+                <div class="slider-header">
+                    <span>Campo de Visão Geral (FOV)</span>
+                    <span id="fov-num">90°</span>
+                </div>
+                <input type="range" min="40" max="140" value="90" class="input-slider" id="fov-control">
+            </div>
+
+            <div class="status-box" id="status-panel">Status: Módulos Prontos</div>
+        </div>
+
+        <div class="panel-footer">
+            <button class="btn btn-inject" id="btn-injector">Injetar</button>
+            <button class="btn btn-start" onclick="console.log('Rotina simulada disparada.')">Iniciar Configuração Max</button>
+        </div>
+    </div>
+
+    <script>
+        const fovControl = document.getElementById('fov-control');
+        const fovNum = document.getElementById('fov-num');
+        const statusPanel = document.getElementById('status-panel');
+        const btnInjector = document.getElementById('btn-injector');
+        const resetSensors = document.querySelectorAll('.reset-sensor');
+
+        // Rotina para redefinir e resetar o status ao interagir
+        function resetarStatusVisual(contexto) {
+            statusPanel.innerText = `Status resetado devido a: ${contexto}`;
+            statusPanel.style.color = "#ff5555";
+            
+            setTimeout(() => {
+                statusPanel.innerText = "Status: Aguardando Nova Ação";
+                statusPanel.style.color = "var(--text-secondary)";
+            }, 1500);
+        }
+
+        // Listener do Slider FOV
+        fovControl.addEventListener('input', (e) => {
+            fovNum.innerText = e.target.value + '°';
+            resetarStatusVisual('Alteração no FOV');
+        });
+
+        // Listeners das Chaves Liga/Desliga
+        resetSensors.forEach(sensor => {
+            sensor.addEventListener('change', () => {
+                resetarStatusVisual('Alteração de Função');
+            });
+        });
+
+        // Lógica de Animação de Texto do Botão de Simulação
+        btnInjector.addEventListener('click', () => {
+            btnInjector.disabled = true;
+            btnInjector.classList.add('animating');
+            btnInjector.innerText = "Injetando códigos...";
+            statusPanel.innerText = "Sincronizando registros gráficos...";
+            statusPanel.style.color = "var(--neon-purple)";
+
+            setTimeout(() => {
+                btnInjector.innerText = "Códigos injetados com sucesso";
+                btnInjector.classList.remove('animating');
+                statusPanel.innerText = "Configuração Aplicada!";
+                statusPanel.style.color = "var(--success)";
+
+                setTimeout(() => {
+                    btnInjector.disabled = false;
+                    btnInjector.innerText = "Injetar";
+                }, 2000);
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
